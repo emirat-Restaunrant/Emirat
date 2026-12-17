@@ -102,7 +102,7 @@ window.Store = (function () {
     var g = d.gift = d.gift || {}; g.on = g.on !== false; g.minGuests = +g.minGuests || 100; g.weekend = arr(g.weekend); g.noTypes = arr(g.noTypes);
     d.types = arr(d.types); if (!d.types.length) d.types = ['Той / свадьба', 'Юбилей', 'День рождения', 'Корпоратив', 'Другое'];
     var c = d.corp = d.corp || {}; c.on = c.on !== false; c.show = arr(c.show);
-    c.variants = arr(c.variants).map(function (v) { v.price = +v.price || 0; v.snacks = arr(v.snacks); v.salads = arr(v.salads); v.hot = arr(v.hot); return v; });
+    c.variants = arr(c.variants).map(function (v) { v.price = +v.price || 0; v.snacks = arr(v.snacks); v.salads = arr(v.salads); v.hot = arr(v.hot); v.note = v.note == null ? '' : String(v.note); return v; });
     var mo = c.more = obj(c.more);
     if (!Array.isArray(mo.items)) mo.items = DEF_MORE.map(function (x) { return { n: x.n, w: x.w, p: x.p }; });
     mo.on = mo.on !== false; mo.title = mo.title || 'Дополнительные блюда';

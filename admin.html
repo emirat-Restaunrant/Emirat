@@ -192,7 +192,7 @@ details.more summary{cursor:pointer;color:var(--acc);font-weight:700;font-size:1
 <input type="file" id="bkfile" accept=".json,application/json" hidden>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="js/store.js?v=2"></script>
+<script src="js/store.js?v=3"></script>
 <script>
 (function(){
 'use strict';
@@ -379,9 +379,10 @@ function vCorp(){
       return '<div class="card"><div class="row" style="margin-bottom:8px"><h3 class="c" style="margin:0">Меню '+(i+1)+'</h3><button class="btn s r" data-vdel="'+i+'" style="margin-left:auto">Удалить меню</button></div>'+
         F('Цена за гостя, ₸','corp.variants.'+i+'.price',{num:1})+
         '<div class="poster">'+(v.poster?'<img src="'+esc(Store.img(v.poster))+'" alt="">':'')+'<div class="row"><button class="btn s" data-pup="'+i+'">'+(v.poster?'Заменить афишу':'📷 Загрузить афишу')+'</button>'+(v.poster?'<button class="btn s r" data-pdel="'+i+'">Убрать</button>':'')+'</div></div>'+
-        '<label class="fld">Закуски — каждая с новой строки'+lines('corp.variants.'+i+'.snacks',v.snacks)+'</label>'+
+        '<p class="muted" style="margin:4px 0 10px">Комментарий к блюду пишите после черты: Тбилиси | говядина, фасоль, орехи</p><label class="fld">Закуски — каждая с новой строки'+lines('corp.variants.'+i+'.snacks',v.snacks)+'</label>'+
         '<label class="fld">Салаты — каждый с новой строки'+lines('corp.variants.'+i+'.salads',v.salads)+'</label>'+
-        '<label class="fld">Горячие — каждое с новой строки: название | описание<textarea data-hot="'+i+'" rows="4">'+esc(v.hot.map(function(h){return h.n+(h.sub?' | '+h.sub:'');}).join('\n'))+'</textarea></label></div>';
+        '<label class="fld">Горячие — каждое с новой строки: название | описание<textarea data-hot="'+i+'" rows="4">'+esc(v.hot.map(function(h){return h.n+(h.sub?' | '+h.sub:'');}).join('\n'))+'</textarea></label>'+
+        '<label class="fld">Комментарий под этим меню<textarea data-b="corp.variants.'+i+'.note" rows="3" placeholder="Например: напитки оплачиваются отдельно">'+esc(v.note||'')+'</textarea></label></div>';
     }).join('')+'<button class="btn p" id="vadd">+ Добавить меню</button>';
 }
 
@@ -421,7 +422,7 @@ function dishHTML(x,i){
     '<input data-b="'+P+'n" value="'+esc(x.n)+'" placeholder="Название блюда">'+
     '<div class="row"><input class="price-inp" data-b="'+P+'p" data-num="1" inputmode="numeric" value="'+(x.p||'')+'" placeholder="Цена ₸"><input data-b="'+P+'w" value="'+esc(x.w)+'" placeholder="Выход: 250 г, 1 шт"></div>'+
     '<select data-b="'+P+'cat" data-rr="1" aria-label="Раздел меню">'+catOpts(x.cat)+'</select>'+
-    '<textarea data-b="'+P+'d" rows="2" placeholder="Состав или описание (необязательно)">'+esc(x.d)+'</textarea>'+
+    '<textarea data-b="'+P+'d" rows="2" placeholder="Комментарий под блюдом: состав, подача (необязательно)">'+esc(x.d)+'</textarea>'+
     '<div class="fl2"><label class="tg"><input type="checkbox" data-b="'+P+'hit"'+(x.hit?' checked':'')+'>★ Хит</label><label class="tg"><input type="checkbox" data-b="'+P+'add"'+(x.add?' checked':'')+'>К банкету</label><label class="tg"><input type="checkbox" data-b="'+P+'off" data-rr="1"'+(x.off?' checked':'')+'>Нет в наличии</label>'+
     '<span class="mini"><button data-dmv="'+i+'|-1" aria-label="Выше">↑</button><button data-dmv="'+i+'|1" aria-label="Ниже">↓</button><button data-dcp="'+i+'" aria-label="Копия" title="Копия">⧉</button><button data-ddel="'+i+'" aria-label="Удалить" style="color:var(--red)">🗑</button></span></div></div></div>';
 }
@@ -743,7 +744,7 @@ document.addEventListener('click',function(e){
   if(t.dataset.cm){var y=+calM.slice(0,4),m=+calM.slice(5,7)-1+(+t.dataset.cm);var dt=new Date(Date.UTC(y,m,1));calM=dt.toISOString().slice(0,7);return paintCal();}
   if(t.dataset.day){var ds=t.dataset.day,on=D.busy.indexOf(ds)<0;setBusy(ds,on);toast(dnice(ds)+(on?' — занято':' — свободно'));return paintCal();}
   if(t.dataset.vdel){if(!confirm('Удалить это меню?'))return;D.corp.variants.splice(+t.dataset.vdel,1);touch();return vCorp();}
-  if(t.id==='vadd'){D.corp.variants.push({price:0,poster:'',snacks:[],salads:[],hot:[]});touch();return vCorp();}
+  if(t.id==='vadd'){D.corp.variants.push({price:0,poster:'',snacks:[],salads:[],hot:[],note:''});touch();return vCorp();}
   if(t.dataset.pup){pIdx=+t.dataset.pup;$('#pfile').value='';$('#pfile').click();return;}
   if(t.dataset.pdel){var vv=D.corp.variants[+t.dataset.pdel],op=vv.poster;vv.poster='';touch();if(/^\d+$/.test(String(op)))Store.removeImg(op).catch(function(){});return vCorp();}
   if(t.id==='upl'){$('#files').value='';$('#files').click();return;}

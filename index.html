@@ -350,6 +350,7 @@ a.ci2:hover{border-color:var(--gold);transform:translateX(4px)}
 @media(max-width:820px){.cmore{padding:20px 16px 18px;border-radius:18px}.cmore ul{grid-template-columns:1fr}.cmore .cm-f .btn{width:100%}}
 .cv-b li small{display:block;color:var(--dmuted);font-size:13px;margin-top:2px}
 .cv-b li small b{color:var(--gold2);font-weight:600}
+.cv-n{margin:0;padding-top:14px;border-top:1px solid var(--dline);color:var(--dmuted);font-size:14.5px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
 .cv-tag{display:inline-flex;align-items:center;gap:8px;align-self:start;justify-self:start;padding:8px 12px;border-radius:99px;background:rgba(216,180,106,.14);color:var(--gold2);font-size:13px;font-weight:700}
 .cv-f{padding:18px 26px 24px;border-top:1px solid var(--dline);display:grid;gap:12px}
 .cv-sum{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
@@ -898,7 +899,7 @@ html.has-nb{scroll-padding-top:calc(var(--hdr) + var(--nbh,40px) + 10px)}
   <div class="lb-c" aria-live="polite"></div>
 </div>
 
-<script src="js/store.js?v=2"></script>
+<script src="js/store.js?v=3"></script>
 <script>
 /* =====================================================================
    ДАННЫЕ САЙТА EMIRAT. Всё редактируется в админке (admin.html) и хранится на сервере.
@@ -1102,14 +1103,15 @@ function renderDyn() {
 }
 function renderCorp() {
   if (!CORP.on) return;
+  const cvLi = x => { const [n, ...c] = String(x).split('|'), t = c.join('|').trim(); return `<li><div>${esc(n.trim())}${t ? `<small>${esc(t)}</small>` : ''}</div></li>`; };
   $('#cvars').innerHTML = CORP.variants.map((v, i) => `
     <article class="cvar rv-in${i ? ' top' : ''}" style="--d:${i * .08}s">
       <div class="cv-h"><div><span class="l">Меню ${i + 1}</span><b>${money(v.price)}<small>за гостя</small></b></div>${v.poster ? `<button type="button" class="cv-poster" data-poster="${v.poster}">Афиша ↗</button>` : ''}</div>
       <div class="cv-b">
-        <div><h4>Закуски <small>${v.snacks.length} ${vid(v.snacks.length)}</small></h4><ul>${v.snacks.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-        <div><h4>Салаты <small>${v.salads.length} ${vid(v.salads.length)}</small></h4><ul>${v.salads.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+        <div><h4>Закуски <small>${v.snacks.length} ${vid(v.snacks.length)}</small></h4><ul>${v.snacks.map(cvLi).join('')}</ul></div>
+        <div><h4>Салаты <small>${v.salads.length} ${vid(v.salads.length)}</small></h4><ul>${v.salads.map(cvLi).join('')}</ul></div>
         <div><h4>Горячие <small>${v.hot.length} ${vid(v.hot.length)}</small></h4><ul>${v.hot.map(h => `<li><div>${esc(h.n)}${h.sub ? `<small>${esc(h.sub)}</small>` : ''}</div></li>`).join('')}</ul></div>
-        <span class="cv-tag">★ Шоу-программа включена</span>
+        ${v.note ? `<p class="cv-n">${esc(v.note)}</p>` : ''}<span class="cv-tag">★ Шоу-программа включена</span>
       </div>
       <div class="cv-f"><div class="cv-sum"><span data-sumtxt>50 гостей</span><b data-sum="${i}">${money(v.price * 50)}</b></div><button type="button" class="btn btn-gold btn-block" data-corp-book="${i}"><svg><use href="#i-cal"/></svg>Забронировать</button></div>
     </article>`).join('');
